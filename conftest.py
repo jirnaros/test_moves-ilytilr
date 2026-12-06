@@ -1,4 +1,6 @@
 #conftest.py
+import random
+
 import pytest
 import requests
 
@@ -86,3 +88,31 @@ def admin_api_manager(admin_creds):
     manager.auth_api.authenticate(admin_creds)
     yield manager
     http_session.close()
+
+@pytest.fixture(scope="function")
+def random_genre_id(api_manager):
+    response = api_manager.genres_api.get_genres()
+    genre_ids = [genre["id"] for genre in response.json()]
+    assert genre_ids != [], "Список пуст"
+    return random.choice(genre_ids)
+
+@pytest.fixture(scope="function")
+def movie_data(random_genre_id):
+    data = {
+        "name": DataGenerator.generate_random_movie_name(),
+        "imageUrl": DataGenerator.generate_random_imageUrl(),
+        "price": DataGenerator.generate_random_price(),
+        "description": DataGenerator.generate_random_description(),
+        "location": DataGenerator.generate_random_location(),
+        "published": DataGenerator.generate_random_boolean(),
+        "genreId": random_genre_id
+    }
+    return data
+
+@pytest.fixture(scope="function")
+def movie(admin_api_manager, movie_data):
+    response = admin_api_manager.movies_api.create_movie(movie_data=movie_data)
+    response_data = response.json()
+    movie_id = response_data["id"]
+    yield response_data
+    admin_api_manager.movies_api.delete_movie(movie_id=movie_id)

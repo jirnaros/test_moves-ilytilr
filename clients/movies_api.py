@@ -5,9 +5,9 @@ MOVIES = '/movies'
 
 class MoviesApi(CustomRequester):
     def __init__(self, session):
-        super().__init__(session=session, base_url = MOVIES_BASE_URL)
+        super().__init__(session=session, base_url=MOVIES_BASE_URL)
 
-    def get_movies(self, params = None, expected_status=200, **kwargs):
+    def get_movies(self, params=None, expected_status=200, **kwargs):
         return self.send_request(
             method="GET",
             endpoint=MOVIES,

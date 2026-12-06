@@ -1,7 +1,6 @@
 import random
-from random import randint
-
 from faker import Faker
+from clients.api_manager import ApiManager
 
 faker = Faker()
 ru_faker = Faker("ru_RU")
@@ -21,16 +20,12 @@ class DataGenerator:
         return f"{faker.first_name()} {faker.last_name()}"
 
     @staticmethod
-    def generate_random_movie():
+    def generate_random_movie_name():
         return ru_faker.sentence(nb_words=3).rstrip(".")
 
     @staticmethod
     def generate_random_description():
         return f"{ru_faker.sentence(nb_words=10)} {ru_faker.sentence(nb_words=8)}"
-
-    @staticmethod
-    def generate_random_genreId():
-        return faker.random_int(min=1, max=10)
 
     @staticmethod
     def generate_random_price():
