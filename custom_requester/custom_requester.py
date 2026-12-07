@@ -33,7 +33,7 @@ class CustomRequester:
 
         if response.status_code != expected_status:
             raise ValueError(
-                f"Unexpected status code: {response.status_code}. Expected: {expected_status}"
+                f"Unexpected status code: {response.status_code}. Expected: {expected_status}. Body: {response.text}"
             )
         return response
 

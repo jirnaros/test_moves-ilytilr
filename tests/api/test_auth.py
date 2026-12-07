@@ -9,10 +9,7 @@ class TestAuth:
         assert "USER" in response_data["roles"]
 
     def test_registered_and_login_user(self, registered_user, api_manager):
-        login_data = {
-            "email": registered_user["email"],
-            "password": registered_user["password"]
-        }
+        login_data = (registered_user["email"], registered_user["password"])
         response = api_manager.auth_api.login_user(login_data)
         response_data = response.json()
 
