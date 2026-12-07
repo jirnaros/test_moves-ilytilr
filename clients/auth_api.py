@@ -19,7 +19,7 @@ class AuthApi(CustomRequester):
             **kwargs
         )
 
-    def login_user(self, user_creds, expected_status=200, **kwargs):
+    def login_user(self, user_creds, expected_status=201, **kwargs):
         login_data = {
             "email": user_creds[0],
             "password": user_creds[1]
