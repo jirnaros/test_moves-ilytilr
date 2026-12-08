@@ -1,4 +1,6 @@
 #test_movies.py
+import random
+
 import pytest
 from utils.data_generator import DataGenerator
 
@@ -58,4 +60,12 @@ def test_edit_created_movie(movie, movie_data, admin_api_manager):
     for key, value in expected_data.items():
         assert response_data[key] == value, f"Поле: ожидалось {value}, получили {response_data[key]}"
 
-
+@pytest.mark.parametrize("page_size", [1, 5, 10])
+def test_get_movie_with_page_size(page_size, unauthenticated_api_manager):
+    params = {"pageSize": page_size}
+    response_data = unauthenticated_api_manager.movies_api.get_movies(params=params).json()
+    important_keys = ["movies", "count", "page", "pageSize", "pageCount"]
+    for key in important_keys:
+        assert key in response_data, f"Ожидалось наличие ключа {key}"
+    assert len(response_data["movies"]) <= params["pageSize"], f"Вернулось {len(response_data['movies'])} фильмов при ограничении в {params['pageSize']}"
+    assert response_data["pageSize"] == page_size, f"Ожидалось, что размер страницы равен: {page_size}, оказалось: {response_data['pageSize']}"
