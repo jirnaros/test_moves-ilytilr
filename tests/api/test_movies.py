@@ -1,9 +1,6 @@
 #test_movies.py
 import pytest
-
-def test_check_id_in_response_data(movie):
-    assert "id" in movie, "Ключа вообще нет в ответе"
-    assert movie["id"] is not None, "ID пустой или пустой ответ"
+from utils.data_generator import DataGenerator
 
 def test_create_movie_returns_sent_data(movie, movie_data):
     for key, value in movie_data.items():
@@ -29,3 +26,36 @@ def test_create_movie_for_regular_user(movie_data, user_api_manager):
     response = user_api_manager.movies_api.create_movie(movie_data=movie_data, expected_status=403)
     resp_message = response.json()["message"]
     assert resp_message == "Forbidden resource", f"Ожидали сообщение: Forbidden resource, получили {resp_message}"
+
+def test_get_movie_by_id_without_auth(movie, movie_data, unauthenticated_api_manager):
+    movie_id = movie["id"]
+    response = unauthenticated_api_manager.movies_api.get_movie_with_id(movie_id=movie_id)
+    response_data = response.json()
+    assert response_data["id"] == movie_id
+    for key, value in movie_data.items():
+        assert response_data[key] == value, f"В поле {key} ожидали: {value}, получили {response_data[key]}"
+
+def test_get_nonexistent_movie(deleted_movie_id, unauthenticated_api_manager):
+    response_data = unauthenticated_api_manager.movies_api.get_movie_with_id(movie_id=deleted_movie_id, expected_status=404).json()
+    assert response_data["message"] == "Фильм не найден", f"Получили сообщение {response_data['message']}, а ожидали: Фильм не найден"
+
+def test_delete_movie(movie_data, admin_api_manager):
+    created_movie_data = admin_api_manager.movies_api.create_movie(movie_data=movie_data).json()
+    movie_id = created_movie_data["id"]
+    delete_response_data = admin_api_manager.movies_api.delete_movie(movie_id=movie_id).json()
+    assert delete_response_data["id"] == movie_id, f"Ожидали, что удалится фильм {movie_id}, а удалился {delete_response_data['id']}"
+    response = admin_api_manager.movies_api.get_movie_with_id(movie_id=movie_id, expected_status=404)
+    response_data = response.json()
+    assert response_data["message"] == "Фильм не найден", f"Ожидали сообщение: Фильм не найден. А получили: {response_data['message']}"
+
+def test_edit_created_movie(movie, movie_data, admin_api_manager):
+    movie_id = movie["id"]
+    new_movie_name = DataGenerator.generate_random_movie_name()
+    update_data = {"name": new_movie_name}
+    expected_data = {**movie_data, "name": new_movie_name}
+    admin_api_manager.movies_api.edit_movie(movie_id=movie_id, movie_data=update_data)
+    response_data = admin_api_manager.movies_api.get_movie_with_id(movie_id=movie_id).json()
+    for key, value in expected_data.items():
+        assert response_data[key] == value, f"Поле: ожидалось {value}, получили {response_data[key]}"
+
+
