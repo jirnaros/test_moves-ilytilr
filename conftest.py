@@ -32,10 +32,11 @@ def test_user():
     return test_user
 
 @pytest.fixture(scope="function")
-def registered_user(test_user, api_manager):
+def registered_user(test_user, api_manager, admin_api_manager):
     response = api_manager.auth_api.register_user(user_data=test_user).json()
     test_user["id"] = response["id"]
-    return test_user
+    yield test_user
+    admin_api_manager.user_api.delete_user(user_id=test_user["id"])
 
 @pytest.fixture(scope="function")
 def user_creds(registered_user):
@@ -116,3 +117,19 @@ def movie(admin_api_manager, movie_data):
     movie_id = response_data["id"]
     yield response_data
     admin_api_manager.movies_api.delete_movie(movie_id=movie_id)
+
+@pytest.fixture(scope="function")
+def user_api_manager(registered_user):
+    http_session = requests.Session()
+    manager = ApiManager(http_session)
+    user_creds = (registered_user["email"], registered_user["password"])
+    manager.auth_api.authenticate(user_creds)
+    yield manager
+    http_session.close()
+
+@pytest.fixture(scope="function")
+def deleted_movie_id(movie_data, admin_api_manager):
+    created_movie_data = admin_api_manager.movies_api.create_movie(movie_data=movie_data).json()
+    movie_id = created_movie_data["id"]
+    admin_api_manager.movies_api.delete_movie(movie_id=movie_id)
+    return movie_id

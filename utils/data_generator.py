@@ -1,6 +1,5 @@
 import random
 from faker import Faker
-from clients.api_manager import ApiManager
 
 faker = Faker()
 ru_faker = Faker("ru_RU")
@@ -42,6 +41,3 @@ class DataGenerator:
     @staticmethod
     def generate_random_location():
         return random.choice(["MSK", "SPB"])
-
-data = DataGenerator()
-print(data.generate_random_location())
