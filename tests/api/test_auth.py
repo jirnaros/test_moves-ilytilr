@@ -1,5 +1,4 @@
 #test_auth.py
-
 class TestAuth:
     def test_register_user(self, test_user, api_manager):
         response = api_manager.auth_api.register_user(user_data=test_user)

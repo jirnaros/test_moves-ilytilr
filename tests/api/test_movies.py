@@ -69,3 +69,22 @@ def test_get_movie_with_page_size(page_size, unauthenticated_api_manager):
         assert key in response_data, f"Ожидалось наличие ключа {key}"
     assert len(response_data["movies"]) <= params["pageSize"], f"Вернулось {len(response_data['movies'])} фильмов при ограничении в {params['pageSize']}"
     assert response_data["pageSize"] == page_size, f"Ожидалось, что размер страницы равен: {page_size}, оказалось: {response_data['pageSize']}"
+
+@pytest.mark.parametrize("locations", [["MSK"], ["SPB"], ["MSK", "SPB"]])
+def test_get_movies_filter_by_location(locations, unauthenticated_api_manager):
+    params = {"locations": locations}
+    response_data = unauthenticated_api_manager.movies_api.get_movies(params=params).json()
+    movies = response_data["movies"]
+    assert movies, "Список фильмов пуст"
+    for movie in movies:
+        assert movie["location"] in locations, f"Фильм {movie['id']}: location {movie['locations']}, ожидали одну из {locations}"
+
+@pytest.mark.parametrize("page_size", [10, 20])
+def test_get_empty_page(page_size, unauthenticated_api_manager):
+    params = {"pageSize": page_size}
+    first_page_data = unauthenticated_api_manager.movies_api.get_movies(params=params).json()
+    page = first_page_data["pageCount"] + 1
+    empty_page_params = {**params, "page": page}
+    empty_page_data = unauthenticated_api_manager.movies_api.get_movies(params=empty_page_params).json()
+    assert empty_page_data["movies"] == [], f"Страница {page}. Ожидали пустой список фильмов, получили {len(empty_page_data['movies'])} фильмов в ответе"
+    assert empty_page_data["page"] == page, f"Страница не совпала. Получили {empty_page_data['page']}, ожидали {page}"

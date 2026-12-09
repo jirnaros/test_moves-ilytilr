@@ -27,11 +27,12 @@ class CustomRequester:
                                         params=params,
                                         **kwargs
                                         )
-
+        if isinstance(expected_status, int):
+            expected_status = (expected_status,)
         if need_logging:
             self.log_request_and_response(response)
 
-        if response.status_code != expected_status:
+        if response.status_code not in expected_status:
             raise ValueError(
                 f"Unexpected status code: {response.status_code}. Expected: {expected_status}. Body: {response.text}"
             )
