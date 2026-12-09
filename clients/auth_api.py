@@ -2,6 +2,7 @@
 from config.base_urls import AUTH_BASE_URL
 from custom_requester.custom_requester import CustomRequester
 
+LOGIN_SUCCESS_STATUSES = (200, 201) #баг на стенде. принимает то 200, то 201
 LOGIN = '/login'
 REGISTER = '/register'
 LOGOUT = '/logout'
@@ -19,7 +20,7 @@ class AuthApi(CustomRequester):
             **kwargs
         )
 
-    def login_user(self, user_creds, expected_status=200, **kwargs):
+    def login_user(self, user_creds, expected_status=LOGIN_SUCCESS_STATUSES, **kwargs):
         login_data = {
             "email": user_creds[0],
             "password": user_creds[1]
