@@ -1,6 +1,4 @@
 #test_movies.py
-import random
-
 import pytest
 from utils.data_generator import DataGenerator
 

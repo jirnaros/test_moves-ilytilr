@@ -1,13 +1,13 @@
 #conftest.py
-import random
-
+import os
 import pytest
+import random
 import requests
 
 from clients.api_manager import ApiManager
 from utils.data_generator import DataGenerator
-from config.admin_creds import ADMIN_EMAIL, ADMIN_PASSWORD
-
+from dotenv import load_dotenv
+load_dotenv()
 
 @pytest.fixture(scope="session")
 def session():
@@ -38,29 +38,11 @@ def registered_user(test_user, api_manager, admin_api_manager):
     yield test_user
     admin_api_manager.user_api.delete_user(user_id=test_user["id"])
 
-@pytest.fixture(scope="function")
-def user_creds(registered_user):
-    email = registered_user["email"]
-    password = registered_user["password"]
-    user_creds = (email, password)
-    return user_creds
-
 @pytest.fixture(scope="session")
 def unauthenticated_api_manager():
     http_session = requests.Session()
     yield ApiManager(http_session)
     http_session.close()
-
-@pytest.fixture(scope="function")
-def authenticated_user(api_manager, test_user):
-    response = api_manager.auth_api.register_user(test_user)
-    email = test_user["email"]
-    password = test_user["password"]
-    user_creds = (email, password)
-    api_manager.auth_api.authenticate(user_creds)
-    test_user["id"] = response.json()["id"]
-    yield test_user
-    api_manager.auth_api._reset_headers()
 
 @pytest.fixture(scope="function")
 def users_factory(api_manager):
@@ -80,7 +62,11 @@ def users_factory(api_manager):
 
 @pytest.fixture(scope="session")
 def admin_creds():
-    return (ADMIN_EMAIL, ADMIN_PASSWORD)
+    email = os.getenv("ADMIN_EMAIL")
+    password = os.getenv("ADMIN_PASSWORD")
+    if not email or not password:
+        pytest.fail("Заполните .env по образцу .env.example")
+    return (email, password)
 
 @pytest.fixture(scope="function")
 def admin_api_manager(admin_creds):
