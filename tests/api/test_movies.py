@@ -133,12 +133,12 @@ def test_create_movie_with_negative_price(movie_data, admin_api_manager):
     assert response.status_code == 400, "Сервер принял отрицательную цену, что считается багом"
 
 def test_create_movie_without_name(movie_data, admin_api_manager):
-    movie_data.pop("name")
-    response = admin_api_manager.movies_api.create_movie(movie_data=movie_data, expected_status=(201, 400))
+    invalid_data = {k: v for k, v in movie_data.items() if k != "name"}
+    response = admin_api_manager.movies_api.create_movie(movie_data=invalid_data, expected_status=(201, 400))
     response_data = response.json()
     if response.status_code == 201:
         admin_api_manager.movies_api.delete_movie(movie_id=response_data["id"])
     assert response.status_code == 400, "Сервер принял фильм без поля с названием"
-    assert "name" in response_data["message"][0]
+    assert "name" in response_data["message"][0], f"В message нет упоминания name: {response_data['message']}"
 
 
