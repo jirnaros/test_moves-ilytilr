@@ -11,7 +11,6 @@ def test_create_movie_with_location(location, movie_with_location):
     actual_location = movie_with_location["location"]
     assert actual_location == location, f"Ожидали location={location}, получили {actual_location}"
 
-
 def test_create_movie_unauthenticated_user(movie_data, unauthenticated_api_manager):
     response = unauthenticated_api_manager.movies_api.create_movie(movie_data=movie_data, expected_status=401)
     resp_message = response.json()["message"]
@@ -63,14 +62,18 @@ def test_get_movie_with_page_size(page_size, unauthenticated_api_manager):
     assert len(response_data["movies"]) <= params["pageSize"], f"Вернулось {len(response_data['movies'])} фильмов при ограничении в {params['pageSize']}"
     assert response_data["pageSize"] == page_size, f"Ожидалось, что размер страницы равен: {page_size}, оказалось: {response_data['pageSize']}"
 
-@pytest.mark.parametrize("locations", [["MSK"], ["SPB"], ["MSK", "SPB"]])
-def test_get_movies_filter_by_location(locations, unauthenticated_api_manager):
+@pytest.mark.parametrize("location, locations", [
+    ("MSK", ["MSK"]),
+    ("SPB", ["SPB"]),
+    ("MSK", ["MSK", "SPB"]),
+], ids=["MSK", "SPB", "MSK+SPB"])
+def test_get_movies_filter_by_location(movie_with_location, location, locations, unauthenticated_api_manager):
     params = {"locations": locations}
     response_data = unauthenticated_api_manager.movies_api.get_movies(params=params).json()
     movies = response_data["movies"]
-    assert movies, "Список фильмов пуст"
+    assert movies, f"Пустая выдача для locations={locations}, хотя фильм с location={location} создан"
     for movie in movies:
-        assert movie["location"] in locations, f"Фильм {movie['id']}: location {movie['location']}, ожидали одну из {locations}"
+        assert movie["location"] in locations, f"Фильм {movie['id']}: location {movie['location']}, ожидали и создали фильмы location: {locations}"
 
 @pytest.mark.parametrize("page_size", [10, 20])
 def test_get_empty_page(page_size, unauthenticated_api_manager):
