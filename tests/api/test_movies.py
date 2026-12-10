@@ -124,21 +124,15 @@ def test_create_movie_with_invalid_data(movie_data, field, bad_value, admin_api_
     response_data = admin_api_manager.movies_api.create_movie(movie_data=invalid_movie_data, expected_status=400).json()
     assert field in response_data["message"][0], f"Поле message не содержит {field}"
 
-@pytest.mark.xfail(reason="Баг: POST /movies принимает отрицательную цену и возвращает 201")
+@pytest.mark.xfail(reason="Баг: POST /movies принимает отрицательную цену и возвращает 201", strict=True, raises=ValueError)
 def test_create_movie_with_negative_price(movie_data, admin_api_manager):
     invalid_movie_data = {**movie_data, "price": -1}
-    response = admin_api_manager.movies_api.create_movie(movie_data=invalid_movie_data, expected_status=(201, 400))
-    if response.status_code == 201:
-        admin_api_manager.movies_api.delete_movie(movie_id=response.json()["id"])
-    assert response.status_code == 400, "Сервер принял отрицательную цену, что считается багом"
+    admin_api_manager.movies_api.create_movie(movie_data=invalid_movie_data, expected_status=400)
 
 def test_create_movie_without_name(movie_data, admin_api_manager):
     invalid_data = {k: v for k, v in movie_data.items() if k != "name"}
-    response = admin_api_manager.movies_api.create_movie(movie_data=invalid_data, expected_status=(201, 400))
+    response = admin_api_manager.movies_api.create_movie(movie_data=invalid_data, expected_status=400)
     response_data = response.json()
-    if response.status_code == 201:
-        admin_api_manager.movies_api.delete_movie(movie_id=response_data["id"])
-    assert response.status_code == 400, "Сервер принял фильм без поля с названием"
     assert "name" in response_data["message"][0], f"В message нет упоминания name: {response_data['message']}"
 
 
