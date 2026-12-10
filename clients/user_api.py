@@ -5,7 +5,7 @@ USER = '/user'
 
 class UserApi(CustomRequester):
     def __init__(self, session):
-        super().__init__(session=session, base_url=AUTH_BASE_URL) #"https://drocherilfat.com"
+        super().__init__(session=session, base_url=AUTH_BASE_URL)
 
     def get_user_info(self, user_id, expected_status=200, **kwargs):
         return self.send_request(
