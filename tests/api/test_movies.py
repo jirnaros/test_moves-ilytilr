@@ -7,15 +7,10 @@ def test_create_movie_returns_sent_data(movie, movie_data):
         assert movie[key] == value, f"В поле {key}: Ожидали {value}, получили {movie[key]}"
 
 @pytest.mark.parametrize("location", ["MSK", "SPB"])
-def test_create_movie_with_location(location, movie_data, admin_api_manager):
-    edited_movie_data = {**movie_data, "location": location}
-    response = admin_api_manager.movies_api.create_movie(movie_data=edited_movie_data)
-    movie_id = response.json()["id"]
-    try:
-        actual_location = response.json()["location"]
-        assert actual_location == location, f"Ожидали location={location}, получили {actual_location}"
-    finally:
-        admin_api_manager.movies_api.delete_movie(movie_id=movie_id)
+def test_create_movie_with_location(location, movie_with_location):
+    actual_location = movie_with_location["location"]
+    assert actual_location == location, f"Ожидали location={location}, получили {actual_location}"
+
 
 def test_create_movie_unauthenticated_user(movie_data, unauthenticated_api_manager):
     response = unauthenticated_api_manager.movies_api.create_movie(movie_data=movie_data, expected_status=401)

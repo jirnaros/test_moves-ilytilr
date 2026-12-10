@@ -103,3 +103,10 @@ def deleted_movie_id(movie_data, admin_api_manager):
     movie_id = created_movie_data["id"]
     admin_api_manager.movies_api.delete_movie(movie_id=movie_id)
     return movie_id
+
+@pytest.fixture(scope="function")
+def movie_with_location(location, movie_data, admin_api_manager):
+    location_added = {**movie_data, "location": location}
+    response_data = admin_api_manager.movies_api.create_movie(movie_data=location_added).json()
+    yield response_data
+    admin_api_manager.movies_api.delete_movie(movie_id=response_data["id"])
